@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
@@ -6,7 +7,7 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
@@ -30,10 +31,11 @@ const upload = multer({ storage });
 
 // Koneksi MySQL (sesuaikan user, password, dan database Anda)
 const db = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'db_ms_elektronik',
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'db_ms_elektronik',
   waitForConnections: true,
   connectionLimit: 10
 });
@@ -287,6 +289,17 @@ app.delete('/api/orders/:id', (req, res) => {
     res.json({ message: 'Riwayat pesanan berhasil dihapus!' });
   });
 });
+
+// ── SERVE FRONTEND (hasil build Vite) ─────────────────────────
+const distDir = path.join(__dirname, '..', 'ms-frontend', 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server backend berjalan di http://localhost:${PORT}`);

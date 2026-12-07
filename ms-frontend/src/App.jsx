@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import './App.css'
 
-const API = 'http://localhost:5000'
+const API = import.meta.env.VITE_API_URL || ''
 // Ganti dengan nomor WhatsApp Admin Toko (gunakan awalan 62 tanpa + atau spasi)
 const WA_TOKO = '6281234567890'
 
